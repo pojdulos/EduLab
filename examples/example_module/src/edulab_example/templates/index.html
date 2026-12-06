@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="/module-static/example/example.css">
+<h1 class="example-heading">Example module</h1>
+{% if gid is defined %}<p>Group ID: {{ gid }}</p>{% endif %}
+{% endblock %}

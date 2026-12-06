@@ -15,11 +15,12 @@ from edulab.core.auth import Instructor, LoginSession, hasher, digest, verify_pa
 from edulab.modules.groups import routes as groups
 from edulab.modules.access import routes as access
 from edulab.core.limits import AttemptLimiter
+from edulab.core.modules import ModuleSpec, resolve_modules, register_modules
 from fastapi.exceptions import RequestValidationError
 
 ROOT = Path(__file__).parent
 
-def create_app(path=None, secure_cookie=False):
+def create_app(path=None, secure_cookie=False, *, extra_modules=()):
     engine, sessions = database(Path(path or os.environ.get("EDULAB_DB", "data/edulab.sqlite")))
     @asynccontextmanager
     async def lifespan(app):
@@ -32,10 +33,10 @@ def create_app(path=None, secure_cookie=False):
     app.state.templates = templates
     app.state.code_limiter = AttemptLimiter(limit=30)
     app.state.login_limiter = AttemptLimiter()
-    modules = [groups, access]
-    templates.env.globals["navigation"] = [module.navigation for module in modules if module.navigation]
-    for module in modules:
-        app.include_router(module.router)
+    builtins = (ModuleSpec("groups", groups.router, groups.navigation),
+                ModuleSpec("access", access.router, requires=("groups",)))
+    enabled = tuple(s.strip() for s in os.environ.get("EDULAB_MODULES", "").split(",") if s.strip())
+    modules = resolve_modules(builtins, enabled, extra_modules)
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
     dummy_hash = hasher.hash(secrets.token_hex(32))
 
@@ -111,6 +112,7 @@ def create_app(path=None, secure_cookie=False):
         response = RedirectResponse("/login", 303)
         response.delete_cookie("edulab_session")
         return response
+    register_modules(app, templates, modules)
     return app
 
 def main():

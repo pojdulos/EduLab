@@ -12,6 +12,7 @@
   <a class="action secondary" href="/groups/{{ group.id }}/access">Access codes</a>
 </div>
 {% endif %}
+{% for label, pattern in group_links %}<a class="action secondary" href="{{ pattern.replace('{gid}', group.id|string) }}">{{ label }}</a>{% endfor %}
 <div class="table-scroll">
 <table class="roster">
   <thead><tr><th scope="col">No.</th><th scope="col">Student name</th><th scope="col">Student number</th><th scope="col">Access expires</th>{% if not group.archived %}<th scope="col">Actions</th>{% endif %}</tr></thead>
