@@ -1,4 +1,4 @@
-# Backend integration — R04 draft
+# Backend integration — development contract
 
 EduLab modules are trusted in-process Python packages. VirtRTG is a separate
 backend with its own storage and device state. No shared database.
@@ -38,8 +38,8 @@ An unavailable backend is not equivalent to an empty phantom or result list.
 
 ## Initial scope
 
-Implement a small outbound HTTP client for a configured backend, with bounded
+The SDK provides a small outbound HTTP client for a configured backend, with bounded
 response size, timeout, TLS verification, no redirects and sanitized errors.
-Test against a local fake backend. No actual VirtRTG endpoints are assumed
+The client is tested against a local fake backend. No actual VirtRTG endpoints are assumed
 until its API is reviewed. No generic device abstraction or service credential
 issuance system is introduced at this stage.
