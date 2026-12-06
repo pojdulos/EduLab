@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "edulab-example"
 version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["edulab>=0.3.0.dev0,<0.4"]
+dependencies = ["edulab>=0.3.0,<0.4"]
 
 [project.entry-points."edulab.modules"]
 example = "edulab_example:module"
