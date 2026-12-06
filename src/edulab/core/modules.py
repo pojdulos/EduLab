@@ -16,6 +16,7 @@ class ModuleSpec:
     templates: Path | None = None
     static: Path | None = None
     group_links: tuple[tuple[str, str], ...] = ()
+    migrations: Path | None = None
 
 def resolve_modules(builtins, enabled=(), extra=()):
     specs = list(builtins) + list(extra)

@@ -15,9 +15,15 @@ Modules run with full process privileges; install only trusted code.
 Exact duplicate route detection is not a general route overlap detector.
 Do not register routes under core paths such as /login or /logout.
 
-No external module database migrations yet. Do not create tables at import
-time. Existing core migrations remain unchanged. Independent migrations
-and a stable service interface need a subsequent design and test pass.
+External modules may declare migrations=Path(...) pointing to an Alembic script directory.
+Use the supplied connection and version_table attributes in env.py, with
+transactional_ddl=True (see example module). Core and enabled modules upgrade
+in dependency order within one explicit SQLite BEGIN IMMEDIATE transaction.
+Each module owns prefixed tables and its own alembic_version_<id> table.
+Never commit, change transaction mode, or modify other modules' schemas in migrations.
+Disabling a module leaves its schema and data intact. Back up before upgrading.
+Only one server process should perform upgrades; downgrade is not automatic.
+Do not create tables at import time. Stable service interfaces remain pending.
 
 Backend integration is separate: the existing /api/v1/access endpoints
 provide student authentication. Service credentials, transport security,

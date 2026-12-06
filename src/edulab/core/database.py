@@ -19,9 +19,16 @@ def database(path: Path):
         conn.exec_driver_sql("PRAGMA journal_mode=WAL")
     return engine, sessionmaker(engine, expire_on_commit=False)
 
-def migrate(engine):
-    config = Config()
-    config.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "migrations"))
+def migrate(engine, modules=()):
+    """Upgrade core and enabled modules under one explicit SQLite transaction."""
+    locations = [(Path(__file__).resolve().parents[1] / "migrations", "alembic_version")]
+    locations.extend((spec.migrations, f"alembic_version_{spec.id}")
+                     for spec in modules if spec.migrations is not None)
     with engine.begin() as conn:
-        config.attributes["connection"] = conn
-        command.upgrade(config, "head")
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+        for location, version_table in locations:
+            config = Config()
+            config.set_main_option("script_location", str(location).replace("%", "%%"))
+            config.attributes["connection"] = conn
+            config.attributes["version_table"] = version_table
+            command.upgrade(config, "head")

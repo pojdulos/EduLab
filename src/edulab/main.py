@@ -24,9 +24,11 @@ def create_app(path=None, secure_cookie=False, *, extra_modules=()):
     engine, sessions = database(Path(path or os.environ.get("EDULAB_DB", "data/edulab.sqlite")))
     @asynccontextmanager
     async def lifespan(app):
-        migrate(engine)
-        yield
-        engine.dispose()
+        try:
+            migrate(engine, modules)
+            yield
+        finally:
+            engine.dispose()
     app = FastAPI(title="EduLab", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.sessions = sessions
     templates = Jinja2Templates(directory=ROOT / "templates")

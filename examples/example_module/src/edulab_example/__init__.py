@@ -23,4 +23,5 @@ def status():
 
 module = ModuleSpec("example", router, ("Example", "/example"),
                     ("groups", "access"), ROOT / "templates", ROOT / "static",
-                    (("Example group", "/example/groups/{gid}"),))
+                    (("Example group", "/example/groups/{gid}"),),
+                    migrations=ROOT / "migrations")

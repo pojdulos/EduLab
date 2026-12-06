@@ -12,4 +12,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install ".[test]" ./examples/example_module
-      - run: python -m pytest -q
+      - uses: actions/checkout@v4
+        with:
+          ref: 45a646588eb9975e77e623908a65af924030f4e9
+          path: legacy-020
+      - run: python -m pytest -q tests
+        env:
+          EDULAB_020_SOURCE: ${{ github.workspace }}/legacy-020

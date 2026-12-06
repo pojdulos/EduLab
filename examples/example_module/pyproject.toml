@@ -12,4 +12,4 @@ dependencies = ["edulab>=0.3.0.dev0,<0.4"]
 example = "edulab_example:module"
 
 [tool.setuptools.package-data]
-edulab_example = ["templates/*.html", "static/*.css"]
+edulab_example = ["templates/*.html", "static/*.css", "migrations/*.py", "migrations/versions/*.py"]
