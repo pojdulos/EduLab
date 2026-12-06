@@ -13,6 +13,9 @@ from sqlalchemy import select, delete
 from edulab.core.database import database, migrate
 from edulab.core.auth import Instructor, LoginSession, hasher, digest, verify_password, current_session, check_csrf
 from edulab.modules.groups import routes as groups
+from edulab.modules.access import routes as access
+from edulab.core.limits import AttemptLimiter
+from fastapi.exceptions import RequestValidationError
 
 ROOT = Path(__file__).parent
 
@@ -27,8 +30,10 @@ def create_app(path=None, secure_cookie=False):
     app.state.sessions = sessions
     templates = Jinja2Templates(directory=ROOT / "templates")
     app.state.templates = templates
-    modules = [groups]
-    templates.env.globals["navigation"] = [module.navigation for module in modules]
+    app.state.code_limiter = AttemptLimiter(limit=30)
+    app.state.login_limiter = AttemptLimiter()
+    modules = [groups, access]
+    templates.env.globals["navigation"] = [module.navigation for module in modules if module.navigation]
     for module in modules:
         app.include_router(module.router)
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -38,15 +43,20 @@ def create_app(path=None, secure_cookie=False):
     async def headers(request, call_next):
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
         return response
 
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):
-        if exc.status_code == 401 and request.method == "GET":
+        if exc.status_code == 401 and request.method == "GET" and not request.url.path.startswith("/api/"):
             return RedirectResponse("/login", 303)
         return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        return PlainTextResponse('Invalid input', 422)
 
     @app.exception_handler(ValueError)
     async def invalid(request, exc):
@@ -69,6 +79,7 @@ def create_app(path=None, secure_cookie=False):
 
     @app.post("/login")
     def login(request: Request, username: str=Form(...), password: str=Form(...), csrf: str=Form(...)):
+        app.state.login_limiter.check(request.client.host if request.client else 'unknown')
         if not csrf or not secrets.compare_digest(csrf, request.cookies.get("login_csrf", "")):
             raise HTTPException(403, "Invalid CSRF token")
         if len(password)>1024 or len(username)>100:

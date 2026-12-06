@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/groups/{{ group.id }}">Back to group</a>
+<h1>Access codes — {{ group.name }}</h1>
+<p>Issuing a new code replaces the previous code and revokes its sessions. Codes are shown only in the next response.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Student<select name="pid"><option value="0">All students</option>{% for p in participants %}<option value="{{ p.id }}">{{ p.name }} ({{ p.student_number }})</option>{% endfor %}</select></label>
+<label>Validity (hours)<input type="number" name="hours" min="1" max="8760" value="4" required></label>
+<label><input type="checkbox" required> Replace existing codes</label>
+<button>Generate codes</button>
+</form>
+<form action="/groups/{{ group.id }}/access/revoke" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Revoke for<select name="pid"><option value="0">All students</option>{% for p in participants %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" required> Confirm revocation</label><button class="danger">Revoke</button>
+</form>
+{% endblock %}

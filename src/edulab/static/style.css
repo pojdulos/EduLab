@@ -9,3 +9,5 @@
 .roster th{background:#edf2f5;white-space:nowrap}.roster tbody tr:hover{background:#f6f8fa}
 .row-actions{white-space:nowrap}.row-actions a+a{margin-left:14px}
 .vertical-form{flex-direction:column;align-items:flex-start}.danger{background:#a52a35}
+
+select{font:inherit;padding:8px}.code-slip{border:1px dashed #777;padding:12px;margin:10px 0;break-inside:avoid}.code-slip code{font-size:1.3em;letter-spacing:1px}@media print{header,.no-print{display:none}body,main{background:white;color:black;margin:0;padding:0;max-width:none}.code-slip{margin:0 0 8px}}

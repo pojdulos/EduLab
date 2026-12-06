@@ -1,6 +1,6 @@
 # EduLab
 
-Local-first modular platform for supervised educational laboratories. Initial 0.1.0 development candidate, not a verified release.
+Local-first modular platform for supervised educational laboratories. 0.2.0 development candidate, not a verified release.
 
 ## Quick start (Python 3.11+)
 
@@ -20,6 +20,6 @@ Data lives in data/edulab.sqlite by default. Stop the server before copying the 
 
 ## Scope and limitations
 
-Group creation, rename, archive/restore, participant editing, removal and bulk paste. Server-side sessions, password hashing and CSRF checks. One instructor, local loopback only. No student access codes, VirtRTG integration or results yet. No LAN deployment until HTTPS and login rate limiting are configured and tested. HTML forms use normal page navigation; HTMX is deferred until useful. English interface initially.
+Group creation, rename, archive/restore, participant editing, removal and bulk paste. Server-side sessions, password hashing and CSRF checks. One instructor, local loopback only. Student access codes, printable slips and session API are available. No VirtRTG integration or results yet. Local-only until HTTPS and deployment security are verified. See [access API](docs/access-api.md). HTML forms use normal page navigation; HTMX is deferred until useful. English interface initially.
 
 See [architecture](docs/architecture.md). Automated tests are supplied but execution and desktop acceptance remain pending.

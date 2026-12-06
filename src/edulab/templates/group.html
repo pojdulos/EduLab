@@ -9,16 +9,17 @@
 <div class="toolbar">
   <a class="action" href="/groups/{{ group.id }}/participants/new">+ Add student</a>
   <a class="action secondary" href="/groups/{{ group.id }}/bulk">Import list</a>
+  <a class="action secondary" href="/groups/{{ group.id }}/access">Access codes</a>
 </div>
 {% endif %}
 <div class="table-scroll">
 <table class="roster">
-  <thead><tr><th scope="col">No.</th><th scope="col">Student name</th><th scope="col">Student number</th>{% if not group.archived %}<th scope="col">Actions</th>{% endif %}</tr></thead>
+  <thead><tr><th scope="col">No.</th><th scope="col">Student name</th><th scope="col">Student number</th><th scope="col">Access expires</th>{% if not group.archived %}<th scope="col">Actions</th>{% endif %}</tr></thead>
   <tbody>
   {% for p in participants %}
-  <tr><td>{{ loop.index }}</td><td>{{ p.name }}</td><td>{{ p.student_number or '—' }}</td>
+  <tr><td>{{ loop.index }}</td><td>{{ p.name }}</td><td>{{ p.student_number or '—' }}</td><td>{{ codes.get(p.id, 'Not issued') }}</td>
   {% if not group.archived %}<td class="row-actions"><a href="/groups/{{ group.id }}/participants/{{ p.id }}/edit">Edit</a><a href="/groups/{{ group.id }}/participants/{{ p.id }}/delete">Remove</a></td>{% endif %}</tr>
-  {% else %}<tr><td colspan="{{ 3 if group.archived else 4 }}">No participants yet.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="{{ 4 if group.archived else 5 }}">No participants yet.</td></tr>{% endfor %}
   </tbody>
 </table>
 </div>

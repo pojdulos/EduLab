@@ -2,6 +2,11 @@ from fastapi import APIRouter, Request, Depends, Form
 from fastapi.responses import RedirectResponse
 from edulab.core.auth import current_session, check_csrf
 from . import service
+from edulab.modules.access.models import AccessCode
+from edulab.modules.access.service import revoke
+from sqlalchemy import select
+import time
+from datetime import datetime, timezone
 
 router = APIRouter(prefix="/groups", dependencies=[Depends(current_session)])
 navigation = ("Groups", "/groups")
@@ -19,7 +24,8 @@ def index(request: Request, session=Depends(current_session)):
 def detail(gid: int, request: Request, session=Depends(current_session)):
     with request.app.state.sessions() as db:
         return request.app.state.templates.TemplateResponse(request=request, name="group.html",
-            context={"group": service.group(db, gid), "participants": service.participants(db, gid), "csrf": session.csrf})
+            context={"group": service.group(db, gid), "participants": service.participants(db, gid), "csrf": session.csrf,
+                     "codes": {c.participant_id: datetime.fromtimestamp(c.expires, timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M %Z") if c.expires > time.time() else "Expired" for c in db.scalars(select(AccessCode).join(service.Participant).where(service.Participant.group_id == gid))}})
 
 @router.post("")
 def create(request: Request, name: str=Form(...), csrf: str=Form(...), session=Depends(current_session)):
@@ -39,7 +45,10 @@ def edit(gid: int, request: Request, name: str=Form(...), csrf: str=Form(...), s
 def archive(gid: int, request: Request, archived: bool=Form(...), csrf: str=Form(...), session=Depends(current_session)):
     check_csrf(session, csrf)
     with request.app.state.sessions() as db:
+        db.connection().exec_driver_sql('BEGIN IMMEDIATE')
         service.group(db, gid).archived = archived
+        if archived:
+            revoke(db, [p.id for p in service.participants(db, gid)])
         db.commit()
     return redirect(f"/groups/{gid}")
 

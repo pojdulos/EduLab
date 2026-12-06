@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="no-print"><a href="/groups/{{ group.id }}">Return to group</a><h1>Generated access codes</h1><p>Print now using your browser's Print command (Ctrl+P). Codes cannot be retrieved from the server later. Do not refresh or resubmit this page.</p></div>
+{% for name, number, code in rows %}
+<section class="code-slip"><strong>{{ group.name }} — {{ name }}</strong>{% if number %} ({{ number }}){% endif %}<p>Access code: <code>{{ code }}</code></p><p>Valid until: {{ expires }}</p></section>
+{% endfor %}
+{% endblock %}
