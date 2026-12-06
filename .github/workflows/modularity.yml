@@ -1,5 +1,7 @@
 name: Modularity
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     strategy:
@@ -17,6 +19,8 @@ jobs:
         with:
           ref: 53ca2c6d44940a294e46b1d881f9b33fa00c5f1a
           path: legacy-020
+      - run: python -m pip list --format=json
+      - run: python -c "from importlib.metadata import distributions; print('\n'.join(sorted(str(d.metadata.get('Name'))+' '+d.version+' '+str(d.metadata.get('License-Expression') or d.metadata.get('License') or ', '.join(c for c in d.metadata.get_all('Classifier', []) if c.startswith('License ::')) or 'UNDECLARED').splitlines()[0] for d in distributions())))"
       - run: python -m pytest -q tests
         env:
           EDULAB_020_SOURCE: ${{ github.workspace }}/legacy-020
