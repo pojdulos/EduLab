@@ -1,4 +1,4 @@
-# Module registration (0.3 prototype)
+# Module registration (0.3)
 
 Trusted Python packages can export a ModuleSpec from edulab.sdk.
 Declare an entry point under [project.entry-points."edulab.modules"].
@@ -44,8 +44,6 @@ An incompatible generation prevents startup. Student bearer authentication
 remains available through the existing HTTP API; a dedicated SDK dependency
 for student routes is deferred until needed.
 The instructor session and template integration still expose existing
-implementation objects; this is a provisional contract before 0.3 release.
+implementation objects; this is a provisional contract in the 0.3 release.
 
-R02 verification: CI run 47637539315 passed 10 tests on both Windows and
-Ubuntu, including upgrade from pinned 0.2.0 source and preservation of an
-issued access code. The upstream Starlette/httpx deprecation warning remains.
+The automated suite includes upgrade from 0.2.0 and preservation of an issued access code.
