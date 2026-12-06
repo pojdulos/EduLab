@@ -7,6 +7,8 @@ from fastapi import APIRouter
 from fastapi.staticfiles import StaticFiles
 from jinja2 import ChoiceLoader, PrefixLoader, FileSystemLoader
 
+SDK_VERSION = 1
+
 @dataclass(frozen=True)
 class ModuleSpec:
     id: str
@@ -17,6 +19,7 @@ class ModuleSpec:
     static: Path | None = None
     group_links: tuple[tuple[str, str], ...] = ()
     migrations: Path | None = None
+    sdk_version: int = SDK_VERSION
 
 def resolve_modules(builtins, enabled=(), extra=()):
     specs = list(builtins) + list(extra)
@@ -33,6 +36,8 @@ def resolve_modules(builtins, enabled=(), extra=()):
     for spec in specs:
         if not isinstance(spec, ModuleSpec) or not re.fullmatch(r"[a-z][a-z0-9_]*", spec.id):
             raise ValueError("Invalid module ID")
+        if spec.sdk_version != SDK_VERSION:
+            raise ValueError(f"Incompatible SDK version for module {spec.id}: {spec.sdk_version}")
         if spec.id in by_id:
             raise ValueError(f"Duplicate module: {spec.id}")
         by_id[spec.id] = spec

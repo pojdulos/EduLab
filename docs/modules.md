@@ -1,6 +1,6 @@
 # Module registration (0.3 prototype)
 
-Trusted Python packages can export a ModuleSpec from edulab.core.modules.
+Trusted Python packages can export a ModuleSpec from edulab.sdk.
 Declare an entry point under [project.entry-points."edulab.modules"].
 The entry point name must equal the module ID. Explicitly enable installed
 modules using EDULAB_MODULES (comma-separated IDs) before startup.
@@ -23,8 +23,29 @@ Each module owns prefixed tables and its own alembic_version_<id> table.
 Never commit, change transaction mode, or modify other modules' schemas in migrations.
 Disabling a module leaves its schema and data intact. Back up before upgrading.
 Only one server process should perform upgrades; downgrade is not automatic.
-Do not create tables at import time. Stable service interfaces remain pending.
+Do not create tables at import time. 
 
 Backend integration is separate: the existing /api/v1/access endpoints
 provide student authentication. Service credentials, transport security,
 phantom assignment and result submission contracts are not implemented.
+
+## Public SDK (generation 1)
+
+Import ModuleSpec, current_session, check_csrf, database_session,
+get_group, list_groups and list_participants from edulab.sdk.
+GroupInfo and ParticipantInfo are immutable snapshots, not ORM entities.
+Missing groups raise LookupError. Read functions do not commit.
+Use database_session(request) as a context manager; commit explicitly
+for writes to your own tables. These functions do not authorize callers:
+protect instructor routes with Depends(current_session) and mutations
+with check_csrf. Trusted modules are not sandboxed.
+Declare sdk_version=1 explicitly in external module specifications.
+An incompatible generation prevents startup. Student bearer authentication
+remains available through the existing HTTP API; a dedicated SDK dependency
+for student routes is deferred until needed.
+The instructor session and template integration still expose existing
+implementation objects; this is a provisional contract before 0.3 release.
+
+R02 verification: CI run 47637539315 passed 10 tests on both Windows and
+Ubuntu, including upgrade from pinned 0.2.0 source and preservation of an
+issued access code. The upstream Starlette/httpx deprecation warning remains.
