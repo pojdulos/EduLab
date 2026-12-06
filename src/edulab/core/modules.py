@@ -36,6 +36,8 @@ def resolve_modules(builtins, enabled=(), extra=()):
     for spec in specs:
         if not isinstance(spec, ModuleSpec) or not re.fullmatch(r"[a-z][a-z0-9_]*", spec.id):
             raise ValueError("Invalid module ID")
+        if spec.id in {"static", "login", "logout", "api", "docs", "redoc", "module_static", "alembic_version"}:
+            raise ValueError(f"Reserved module ID: {spec.id}")
         if spec.sdk_version != SDK_VERSION:
             raise ValueError(f"Incompatible SDK version for module {spec.id}: {spec.sdk_version}")
         if spec.id in by_id:

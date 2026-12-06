@@ -30,3 +30,18 @@ def test_extension(tmp_path):
         login(client)
         assert client.get("/example").json() == {"ok": True}
         assert 'href="/example"' in client.get("/groups").text
+
+
+def test_invalid_module_registration(tmp_path):
+    with pytest.raises(ValueError, match="Reserved"):
+        resolve_modules([], extra=(ModuleSpec("static", APIRouter()),))
+    a = ModuleSpec("a", APIRouter(), requires=("b",))
+    b = ModuleSpec("b", APIRouter(), requires=("a",))
+    with pytest.raises(ValueError, match="Cyclic"):
+        resolve_modules([], extra=(a, b))
+    router = APIRouter()
+    @router.get("/login")
+    def invalid():
+        return {}
+    with pytest.raises(ValueError, match="namespace"):
+        create_app(tmp_path / "invalid.sqlite", extra_modules=(ModuleSpec("bad", router),))
