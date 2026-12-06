@@ -1,10 +1,10 @@
 # Architecture
 
-EduLab is a local-first server-centric educational laboratory application, independent of VirtRTG. Supervised participants will eventually use individual revocable access codes rather than permanent accounts. Instructor authentication is required. The server owns authorization and measurement integrity.
+EduLab is a local-first server-centric educational laboratory application, independent of VirtRTG. Supervised participants use individual revocable access codes rather than permanent accounts. Instructor authentication is required. The server owns authorization and measurement integrity.
 
-## Initial milestone 0.1.0
+## Current capabilities
 
-Instructor login/logout, group creation/editing/archiving, participant management and bulk paste, persistent SQLite data, modular navigation and automated tests. Flat groups; minimal participant name and optional student number. No central student registry.
+Instructor login/logout, group creation/editing/archiving, participant management and bulk paste, persistent SQLite data, modular navigation, revocable student access codes, independently installed extensions, module migrations and automated tests. Flat groups; minimal participant name and optional student number. No central student registry.
 
 ## Stack
 
@@ -12,7 +12,7 @@ Python 3.11+, FastAPI, Pydantic, SQLAlchemy 2, Alembic, SQLite, Jinja2, HTML/CSS
 
 ## Boundaries
 
-Core provides configuration, authentication, database and explicit module registration. Groups owns its data and services. HTML routes call services. Future modules for access grants, exercises, resources, results and station integration are deferred; their schemas and protocols are not yet agreed.
+Core provides configuration, authentication, database and explicit module registration. Groups owns its data and services. HTML routes call services. Access owns student grants and sessions. External extensions use the documented SDK. Exercises, resources, results and station integration remain future work.
 
 ## Security
 
