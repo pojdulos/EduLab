@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{% set base = '/groups/' ~ group.id %}
+<a href="{{ base }}">Back to {{ group.name }}</a>
+{% if mode == 'settings' %}
+<h1>Group settings</h1>
+<form action="{{ base }}/edit" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Group name <input name="name" value="{{ group.name }}" required maxlength="200"></label><button>Save</button>
+</form>
+<form action="{{ base }}/archive" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="archived" value="{{ 'false' if group.archived else 'true' }}">
+<button>{{ 'Restore group' if group.archived else 'Archive group' }}</button>
+</form>
+{% elif mode == 'bulk' %}
+<h1>Import students</h1>
+<form action="{{ base }}/bulk" method="post" class="vertical-form">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>One name per line; optional student number separated by a tab<textarea name="lines" required rows="10"></textarea></label>
+<div><button>Add list</button> <a href="{{ base }}">Cancel</a></div>
+</form>
+{% elif mode == 'delete' %}
+<h1>Remove student</h1>
+<p>Remove {{ participant.name }} from {{ group.name }}?</p>
+<form action="{{ base }}/participants/{{ participant.id }}/delete" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="danger">Confirm removal</button><a href="{{ base }}">Cancel</a>
+</form>
+{% else %}
+<h1>{{ 'Edit student' if participant else 'Add student' }}</h1>
+<form action="{{ base }}/participants{% if participant %}/{{ participant.id }}/edit{% endif %}" method="post" class="vertical-form">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Name <input name="name" required maxlength="200" value="{{ participant.name if participant else '' }}"></label>
+<label>Student number <input name="student_number" maxlength="80" value="{{ participant.student_number if participant else '' }}"></label>
+<div><button>{{ 'Save' if participant else 'Add' }}</button> <a href="{{ base }}">Cancel</a></div>
+</form>
+{% endif %}
+{% endblock %}
